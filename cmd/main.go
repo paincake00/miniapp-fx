@@ -2,11 +2,31 @@ package main
 
 import (
 	"github.com/paincake00/miniapp-fx/internal/handler"
+	"github.com/paincake00/miniapp-fx/internal/router"
 	"github.com/paincake00/miniapp-fx/internal/server"
 	"go.uber.org/fx"
+	"go.uber.org/zap"
 	"net/http"
 )
 
 func main() {
-	fx.New(fx.Options(fx.Provide(server.NewHttpServer, handler.NewEchoHandler), fx.Invoke(func(*http.Server) {}))).Run()
+	fx.New(
+		//fx.WithLogger(
+		//	func(log *zap.Logger) fxevent.Logger {
+		//		return &fxevent.ZapLogger{Logger: log}
+		//	},
+		//),
+		fx.Options(
+			fx.Provide(
+				server.NewHttpServer,
+				handler.NewEchoHandler,
+				router.NewServeMux,
+				zap.NewExample,
+			),
+			fx.Invoke(
+				func(*http.Server) {},
+			),
+		),
+	).Run()
+
 }
