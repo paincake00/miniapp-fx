@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"github.com/paincake00/miniapp-fx/internal/handler"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 	"net"
@@ -11,7 +10,7 @@ import (
 
 // NewHttpServer начнет прием и обработку запросов
 // при старте Fx приложения
-func NewHttpServer(lc fx.Lifecycle, mux *handler.EchoHandler, log *zap.Logger) *http.Server {
+func NewHttpServer(lc fx.Lifecycle, mux *http.ServeMux, log *zap.Logger) *http.Server {
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	lc.Append(fx.Hook{
 		OnStart: func(_ context.Context) error {

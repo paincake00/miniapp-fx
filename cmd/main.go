@@ -19,8 +19,12 @@ func main() {
 		fx.Options(
 			fx.Provide(
 				server.NewHttpServer,
-				handler.NewEchoHandler,
-				router.NewServeMux,
+				fx.Annotate(
+					router.NewServeMux,
+					fx.ParamTags(`group:"routes"`),
+				),
+				AsRoute(handler.NewEchoHandler),
+				AsRoute(handler.NewHelloHandler),
 				zap.NewExample,
 			),
 			fx.Invoke(
@@ -28,5 +32,12 @@ func main() {
 			),
 		),
 	).Run()
+}
 
+func AsRoute(f any) any {
+	return fx.Annotate(
+		f,
+		fx.As(new(router.Route)),
+		fx.ResultTags(`group:"routes"`),
+	)
 }
